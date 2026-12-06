@@ -1,0 +1,107 @@
+.minitool {
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  scroll-behavior:auto;
+  touch-action:manipulation;
+}
+.minitool body {
+  padding-top:var(--container-content-top,var(--safe-area-inset-top,0px));
+  padding-bottom:var(--container-safe-bottom,var(--safe-area-inset-bottom,0px));
+}
+.minitool .toast {
+  bottom:calc(18px + var(--container-safe-bottom,var(--safe-area-inset-bottom,0px)));
+}
+.minitool .quiz-joke {
+  top:calc(12px + var(--container-content-top,var(--safe-area-inset-top,0px)));
+}
+@supports(padding-top:env(safe-area-inset-top)) {
+  .minitool body{
+    padding-top:var(--container-content-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));
+    padding-bottom:var(--container-safe-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
+  }
+  .minitool .toast{bottom:calc(18px + var(--container-safe-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))))}
+  .minitool .quiz-joke{top:calc(12px + var(--container-content-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px))))}
+}
+.minitool button:focus,.minitool a:focus,.minitool input:focus,.minitool textarea:focus {
+  outline:2px solid var(--focus);
+  outline-offset:3px;
+}
+.minitool .option:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.minitool .option.is-selected{background:var(--tint);border-color:var(--forest)}
+.minitool .option.is-selected .selected-icon{visibility:visible}
+.minitool input,.minitool textarea{-webkit-user-select:text;user-select:text}
+.minitool .dialog{overflow:auto;-webkit-overflow-scrolling:touch}
+.minitool .minitool-opening{
+  width:calc(100% - 36px);max-width:540px;margin:24px auto;padding:26px;
+  border-radius:19px;background:var(--tint);color:var(--deep)
+}
+.minitool .minitool-opening img{margin-bottom:18px}
+.minitool .minitool-opening h1{font-size:32px}
+.minitool .minitool-opening p{margin-top:12px}
+.minitool .minitool-opening [role=status]{font-size:14px;color:var(--muted)}
+
+@supports not (color:color-mix(in srgb,white,black)) {
+  .minitool .reading-art{background:var(--art-paper)}
+}
+
+.minitool:not(.has-flex-gap) .btn > * + *,
+.minitool:not(.has-flex-gap) .checkrow > * + *,
+.minitool:not(.has-flex-gap) .wallpaper-color > * + *{margin-left:7px}
+.minitool:not(.has-flex-gap) .header-inner nav > * + *,
+.minitool:not(.has-flex-gap) .dialog-head > * + *{margin-left:12px}
+.minitool:not(.has-flex-gap) .actions > *,
+.minitool:not(.has-flex-gap) .switch > *,
+.minitool:not(.has-flex-gap) .state-grid > *,
+.minitool:not(.has-flex-gap) .reading-index li,
+.minitool:not(.has-flex-gap) .reading-tags li{margin:0 7px 6px 0}
+.minitool:not(.has-flex-gap) .quiz-feedback > * + *,
+.minitool:not(.has-flex-gap) .result-figure figcaption > span{margin-left:7px}
+
+@supports not (aspect-ratio:1) {
+  .minitool .hero-stage{height:370px}
+  .minitool .reading-fact-art{height:136px}
+  .minitool .reading-swatches span{height:31px}
+  @media(max-width:720px) {
+    .minitool .hero-stage{height:190px}
+    .minitool .reading-fact-art{height:104px}
+    .minitool .reading-swatches span{height:17px}
+  }
+  @media(max-height:560px) {
+    .minitool .hero-stage{height:136px}
+  }
+}
+@supports not (width:clamp(1px,2px,3px)) {
+  .minitool .wrap{width:calc(100% - 44px);max-width:1200px}
+  .minitool .hero{gap:28px;padding:20px 0}
+  .minitool .hero h1{font-size:54px}
+  .minitool .hero-question{font-size:22px}
+  .minitool .hero-description{font-size:16px}
+  .minitool .section-head h2,.minitool .generation h1,.minitool .result-copy h1,.minitool .studio-controls h1{font-size:36px}
+  .minitool .quiz-prompt{font-size:29px}
+  .minitool .quiz-caption,.minitool .mascot-caption{font-size:14px}
+  .minitool .quiz-parts{width:100%;max-width:240px}
+  .minitool .generation-art{width:85%;max-width:410px}
+  .minitool .generation-progress{width:100%;max-width:220px}
+  .minitool .result-hero,.minitool .studio{gap:28px}
+  .minitool .result-copy .result-description{font-size:19px}
+  .minitool .result-nav{gap:14px}
+  .minitool .reading-chapter{gap:14px;padding:25px 0}
+  .minitool .reading-chapter h2{font-size:24px}
+  .minitool .reading-lead{font-size:16px}
+  .minitool .reading-with-art,.minitool .reading-situations{gap:16px}
+  .minitool .reading-swatches span{width:31px}
+  .minitool .sticker-board img{width:100%;max-width:450px}
+  .minitool .dialog{width:calc(100% - 28px);max-width:540px}
+  .minitool .quiz-joke{right:12px;width:calc(100% - 24px);max-width:325px}
+  @media(max-width:720px){
+    .minitool .wrap{width:calc(100% - 32px)}
+    .minitool .hero{gap:12px;padding:12px 0}
+    .minitool .hero h1{font-size:32px}
+    .minitool .hero-question{font-size:18px}
+    .minitool .quiz-layout{grid-template-columns:minmax(0,1fr) 80px}
+    .minitool .quiz-aside{grid-template-columns:52px minmax(0,1fr)}
+    .minitool .quiz-prompt{font-size:24px}
+    .minitool .result-nav{gap:0}
+    .minitool .result-nav .tab{font-size:12px}
+    .minitool .reading-swatches span{width:17px}
+  }
+}

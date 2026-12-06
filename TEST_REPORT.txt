@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: 24 questions, 96 options, exactly 3 independent anchors per trait, 9 creative-only questions
+ok 1 - 24 questions, 96 options, exactly 3 independent anchors per trait, 9 creative-only questions
+  ---
+  duration_ms: 4.006844
+  type: 'test'
+  ...
+# Subtest: score extremes, creative isolation, invalid answers
+ok 2 - score extremes, creative isolation, invalid answers
+  ---
+  duration_ms: 1.019285
+  type: 'test'
+  ...
+# Subtest: 1000 identities, protocol, deterministic SVG, color validity, and state immutability
+ok 3 - 1000 identities, protocol, deterministic SVG, color validity, and state immutability
+  ---
+  duration_ms: 1262.911573
+  type: 'test'
+  ...
+# Subtest: all 36 state recipes, seven formats, extreme genes and meeting
+ok 4 - all 36 state recipes, seven formats, extreme genes and meeting
+  ---
+  duration_ms: 31.857169
+  type: 'test'
+  ...
+# Subtest: malformed codes rejected and bad parameters fail closed
+ok 5 - malformed codes rejected and bad parameters fail closed
+  ---
+  duration_ms: 0.566483
+  type: 'test'
+  ...
+# Subtest: share links and sparse arrays
+ok 6 - share links and sparse arrays
+  ---
+  duration_ms: 0.975139
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1379.923102

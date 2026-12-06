@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-minitool/
+.transfer/
+test-results/
+playwright-report/
