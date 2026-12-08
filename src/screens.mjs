@@ -1,7 +1,8 @@
 import { createIdentity, CURRENT_VERSION, questions, QUESTION_BANK, titles } from '../engine/core.mjs';
 import { render, STATES, meeting } from '../engine/render.mjs';
+import { meetingLayouts, meetingThemes, meetingTitleLimit } from '../engine/meeting-art.mjs';
 import { qSticker, withStateCaption } from './output.mjs';
-import { e, button, icon, img, heroArt, quizProgress, quizParts, formingArt } from './ui.mjs';
+import { e, button, icon, img, heroArt, heroEye, quizProgress, quizParts, formingArt } from './ui.mjs';
 import { questionArt } from './question-art.mjs';
 import { readingView } from './reading-view.mjs';
 import { renderSeries, wallpaperColors, wallpaperSizes } from './series.mjs';
@@ -20,16 +21,17 @@ export function home(local,paused,taps=0) {
   const q=qSticker(null,0,!paused);
   return `<section class="hero">
     <div class="hero-copy">
-      <h1 tabindex="-1">你是个<span>什么东西</span>？</h1>
-      <p class="hero-question">如果不使用语言，你会是什么样子？</p>
+      <h1 tabindex="-1">你是个<span class="hero-title-end"><span class="hero-accent">什么东西</span>？${heroEye()}</span></h1>
+      <p class="hero-question"><span class="hero-or" lang="en">OR</span> 如果不使用语言，<span class="hero-question-end">你会是什么样子？</span></p>
       <p class="hero-description">通过一场关于选择、感受与形状的探索，将自己转化为一件独一无二的视觉作品。</p>
-      <div class="actions">${button(local.draft?'继续成形':'开始成形','start',{kind:'primary',glyph:'arrow',tail:true})}
-      ${button('恢复形状','restore',{kind:'text'})}</div>
-      <p class="hero-meta">预计体验时间约 3 分钟</p>
+      <div class="hero-actions">${button(local.draft?'继续成形':'开始成形','start',{kind:'primary',glyph:'arrow',tail:true})}
+        <div class="hero-secondary">${button('恢复形状','restore',{kind:'text'})}<p class="hero-meta">预计体验时间约 3 分钟</p></div>
+      </div>
     </div>
     <div class="hero-stage">
-      ${heroArt()}
-      <button class="mascot" type="button" data-action="mascot" data-taps="${taps}" aria-label="戳一下小Q">${img(q)}</button>
+      <div class="hero-scene">${heroArt()}
+        <button class="mascot" type="button" data-action="mascot" data-taps="${taps}" aria-label="戳一下小Q">${img(q)}</button>
+      </div>
       <span class="mascot-caption" role="status">${mascotLines[taps]}</span>
       <button type="button" class="mascot-reset" data-action="mascot-reset" ${taps?'':'hidden'}>恢复出厂形状</button>
       <button class="stage-motion" type="button" data-action="motion" aria-label="${paused?'允许动态':'暂停动态'}" title="${paused?'允许动态':'暂停动态'}">${icon(paused?'play':'pause')}</button>
@@ -150,13 +152,32 @@ function series(s) {
 }
 
 function meetingPanel(s) {
+  const {layout,theme,title,showNames,swap}=s.meetingOptions;
+  const [,layoutName,w,h]=meetingLayouts.find(([id])=>id===layout);
   return `<div class="studio">
-    <div class="preview-column">${s.guest?`<div class="art-panel meeting-board">${img(meeting([s.identity,s.guest],{layout:s.layout}),'形状合影')}</div>`:`
+    <div class="preview-column">${s.guest?`<div class="art-panel meeting-board">${img(meeting([s.identity,s.guest],s.meetingOptions),'形状合影','data-meeting-preview')}</div>
+    <div class="preview-caption meeting-caption"><strong>${layoutName}</strong><span>${w} × ${h}</span></div>`:`
     <div class="art-panel blank-art"><svg viewBox="0 0 250 170" aria-hidden="true"><circle cx="92" cy="83" r="59" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="160" cy="89" r="59" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 6"/><path d="M159 73v32m-16-16h32" stroke="currentColor" stroke-width="2"/></svg><p>等待另一种形状</p></div>`}</div>
     <div class="studio-controls"><h1 tabindex="-1">形状合影</h1><p>${s.guest?'两种不明物质成功会面。目前尚未发生排异反应。':'拿到对方的 Form Code 或分享链接后，就可以让两个形状见面。'}</p>
+      ${s.guest?'<details class="meeting-guest"><summary>更换合影对象</summary>':''}
       <form data-form="meeting" novalidate><label for="meeting-code">对方的代码或链接</label><textarea id="meeting-code" name="code" rows="3" maxlength="2048" placeholder="QF2-…" required>${e(s.guestInput)}</textarea><p class="field-msg" role="alert"></p>
-      <button class="btn btn-primary" type="submit">${s.guest?'更换合影对象':'生成合影'}${icon('arrow')}</button></form>
-      ${s.guest?`<div class="switch meeting-layout">${optionList([['orbit','横幅'],['portrait','竖幅'],['contact','留白']],s.layout,'layout')}</div><div class="actions export-actions">${button(miniToolBuild?'保存合影':'合影 PNG','meeting-png',{glyph:'download'})}${miniToolBuild?'':button('合影 SVG','meeting-svg',{glyph:'download'})}</div>`:''}
+      <button class="btn btn-primary" type="submit">${s.guest?'应用新对象':'生成合影'}${icon('arrow')}</button></form>
+      ${s.guest?'</details>':''}
+      ${s.guest?`<div class="meeting-settings">
+        <fieldset class="wallpaper-setting"><legend>版式</legend>
+          <div class="state-grid">${optionList(meetingLayouts,layout,'layout')}</div>
+        </fieldset>
+        <fieldset class="wallpaper-setting"><legend>画布底色</legend>
+          <div class="state-grid">${meetingThemes.map(([id,name,color])=>`<button type="button" class="chip wallpaper-color" data-meeting-theme="${id}" aria-pressed="${theme===id}"><span aria-hidden="true" style="--swatch:${color}"></span>${name}</button>`).join('')}</div>
+        </fieldset>
+        <label for="meeting-title">合影标题</label>
+        <input id="meeting-title" name="meetingTitle" type="text" maxlength="${meetingTitleLimit}" placeholder="两种不明物质成功会面" value="${e(title)}">
+        <div class="meeting-options">
+          <label class="checkrow"><input name="meetingNames" type="checkbox" ${showNames?'checked':''}>显示形状名称</label>
+          <button type="button" class="chip" data-action="meeting-swap" aria-pressed="${swap}">交换形状顺序</button>
+        </div>
+      </div>
+      <div class="actions export-actions">${button(miniToolBuild?'保存合影':'合影 PNG','meeting-png',{kind:'primary',glyph:'download'})}${miniToolBuild?'':button('合影 SVG','meeting-svg',{glyph:'download'})}</div>`:''}
     </div>
   </div>`;
 }

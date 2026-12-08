@@ -22,6 +22,21 @@ const download=async(page,name)=>{
 };
 const openSample=(page)=>page.goto('/#form='+sampleCode);
 const widthFits=async(page)=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+const previewSVG=async(image)=>decodeURIComponent((await image.getAttribute('src')).split(',')[1]);
+
+test('cover fits short and tall phones with the branded eye and OR',async({page},info)=>{
+  if(info.project.name!=='mobile')test.skip();
+  for(const viewport of [{width:320,height:568},{width:390,height:630},{width:430,height:932},{width:568,height:320}]){
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('.hero-eye')).toBeInViewport({ratio:1});
+    await expect(page.locator('.hero-or')).toHaveText('OR');
+    await expect(page.locator('.hero-meta')).toBeInViewport({ratio:1});
+    await expect(page.getByRole('button',{name:'恢复形状',exact:true})).toBeInViewport({ratio:1});
+    await expect(page.locator('#examples-title')).not.toBeInViewport();
+    await widthFits(page);
+  }
+});
 
 test('home, 24 answers, keyboard, back, reload, real evidence and retest archive',async({page},info)=>{
   const issues=[];
@@ -196,6 +211,30 @@ test('V1 and V2 links restore, bad input recovers, sharing does not overwrite re
   await page.getByRole('button',{name:'竖幅',exact:true}).click();
   const svg=await download(page,'合影 SVG');
   expect(svg.data.toString()).toContain('viewBox="0 0 960 1200"');
+  const image=page.getByAltText('形状合影');
+  for(const name of ['留白','拍立得','胶片']){
+    const before=await previewSVG(image);
+    await page.getByRole('button',{name,exact:true}).click();
+    expect(await previewSVG(image)).not.toEqual(before);
+  }
+  await page.getByRole('button',{name:'深绿',exact:true}).click();
+  await page.getByLabel('合影标题').fill('周末 & <见面>');
+  const beforeSwap=await previewSVG(image);
+  await page.getByRole('button',{name:'交换形状顺序'}).click();
+  expect(await previewSVG(image)).not.toEqual(beforeSwap);
+  await page.getByLabel('显示形状名称').uncheck();
+  const custom=await previewSVG(image);
+  expect(custom).toContain('周末 &amp; &lt;见面&gt;');
+  expect(custom).not.toContain(titles[alternate.title][0]);
+  expect(custom).toContain('fill="#233932"');
+  expect((await download(page,'合影 SVG')).data.toString()).toEqual(custom);
+  const png=PNG.sync.read((await download(page,'合影 PNG')).data);
+  expect([png.width,png.height]).toEqual([900,1350]);
+  await page.getByText('更换合影对象',{exact:true}).click();
+  await page.getByLabel('对方的代码或链接').fill(sampleCode);
+  await page.getByRole('button',{name:'应用新对象'}).click();
+  expect(await previewSVG(image)).not.toEqual(custom);
+  await expect(page.getByLabel('合影标题')).toHaveValue('周末 & <见面>');
   await tab(page,'形状解读报告').click();
   await expect(page.locator('.result-copy h1')).toHaveText(titles[alternate.title][0]);
 });
@@ -211,6 +250,11 @@ test('PNG dimensions, wallpapers, vector downloads, QR round trip and local arch
     const result=PNG.sync.read((await download(page,'下载 PNG')).data);
     expect([result.width,result.height]).toEqual([w,h]);
   }
+  await page.getByRole('button',{name:'分享海报',exact:true}).click();
+  const poster=(await download(page,'下载 SVG')).data.toString();
+  expect(poster).toContain('aria-label="QingForm"');
+  expect(poster).toContain('translate(187 48)');
+  expect(poster).toEqual(await previewSVG(page.getByAltText('分享海报')));
   await page.getByRole('button',{name:'手机壁纸',exact:true}).click();
   await page.getByRole('button',{name:'9:20',exact:true}).click();
   const colors=page.getByRole('group',{name:'背景色'});

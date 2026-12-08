@@ -1,6 +1,7 @@
 import { rng, titles, validateIdentity } from './core.mjs';
 import * as v1 from './render-v1.mjs';
-import { drawQ } from './brand.mjs';
+import { drawQ, placeLogo } from './brand.mjs';
+import { pairArtwork } from './meeting-art.mjs';
 
 export const formats = Object.freeze({
   master: [800,800], phone: [1080,1920], desktop: [1920,1080], avatar: [512,512],
@@ -168,17 +169,27 @@ export function render(id,{format='master',state=null,animated=false,phase=0}={}
     const tile=`<rect width="800" height="800" fill="url(#pattern)"/><defs><pattern id="pattern" width="400" height="400" patternUnits="userSpaceOnUse"><g transform="translate(100 100) scale(.43)">${content}</g><g transform="translate(300 300) rotate(180) scale(.43)">${content}</g></pattern></defs>`;
     return svgDocument(w,h,frame+tile);
   }
-  const plate=format==='poster'?`<path d="M75 100H1005M75 1150H1005" ${stroke(p.ink,2)}/><g fill="${p.ink}" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', sans-serif"><text x="75" y="154" font-weight="700" font-size="30">QingForm</text><text x="75" y="1237" font-size="66" font-weight="700">${titles[id.title][0]}</text><text x="1005" y="1237" font-size="28" text-anchor="end">FORM ${String(id.seed).slice(0,6)}</text></g>`:'';
+  const plate=format==='poster'?`${placeLogo(75,44,240,{light:p.ink==='#f7f4ec'})}<path d="M75 130H1005M75 1150H1005" ${stroke(p.ink,2)}/><g fill="${p.ink}" font-family="Arial, 'Microsoft YaHei', 'PingFang SC', sans-serif"><text x="75" y="1237" font-size="66" font-weight="700">${titles[id.title][0]}</text><text x="1005" y="1237" font-size="28" text-anchor="end">FORM ${String(id.seed).slice(0,6)}</text></g>`:'';
   return svgDocument(w,h,motion+frame+placed+plate);
 }
 
 // Two figures share a field and retain independent artwork, color and visual identity.
-export function meeting(ids,{layout='orbit'}={}) {
-  if (!['orbit','portrait','contact'].includes(layout)) throw Error('未知合影布局');
+export function meeting(ids,options={}) {
   ids.forEach(validateIdentity);
-  const pair = ids.length===2;
+  if (ids.length===2) {
+    const subjects=ids.map(id=>({
+      bg:v1.palette(id).bg,
+      name:titles[id.title][0],
+      art:(id.version===1?v1.render(id):render(id)).replace(/^<svg[^>]*><rect[^>]*\/>|<\/svg>$/g,'')
+    }));
+    if (options.swap) subjects.reverse();
+    const {width,height,body}=pairArtwork(subjects,options);
+    return svgDocument(width,height,body);
+  }
+  const {layout='orbit'}=options;
+  if (!['orbit','portrait','contact'].includes(layout)) throw Error('未知合影布局');
   const w=layout==='portrait'?960:1200, h=layout==='portrait'?1200:840;
-  const cols=layout==='portrait'&&pair?1:pair?2:3;
+  const cols=3;
   const rows=Math.ceil(ids.length/cols);
   const cellW=w/cols,cellH=(h-180)/rows;
   const pieces=ids.map((id,i)=>{
@@ -199,5 +210,5 @@ export function meeting(ids,{layout='orbit'}={}) {
   return svgDocument(w,h,`<rect width="${w}" height="${h}" fill="#f4eedf"/>
     <path d="M70 76H${w-70}M70 ${h-83}H${w-70}" stroke="#214236" opacity=".55"/>
     <path d="M70 ${h*.58}Q${w*.56} ${h*.03} ${w-70} ${h*.53}" fill="none" stroke="#4f8772" stroke-dasharray="4 8"/>
-    <g fill="#214236" font-family="Arial, 'Microsoft YaHei', sans-serif" font-weight="700"><text x="70" y="54" font-size="24">QingForm / Form Meeting</text><text x="70" y="${h-39}" font-size="26">${pair?'两种不明物质成功会面。':'不明物质集合。'}</text></g>${pieces}`);
+    <g fill="#214236" font-family="Arial, 'Microsoft YaHei', sans-serif" font-weight="700"><text x="70" y="54" font-size="24">QingForm / Form Meeting</text><text x="70" y="${h-39}" font-size="26">不明物质集合。</text></g>${pieces}`);
 }

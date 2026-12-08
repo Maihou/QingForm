@@ -1,4 +1,4 @@
-import { drawQ } from '../engine/brand.mjs';
+import { drawQ, logoEye } from '../engine/brand.mjs';
 
 export const e = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
@@ -11,7 +11,10 @@ const glyphs={
 };
 export const icon=name=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${glyphs[name]}"/></svg>`;
 export const button=(label,action,{kind='outline',glyph='',tail=false,disabled=false,extra=''}={})=>`<button class="btn btn-${kind}" type="button" data-action="${action}" ${disabled?'disabled':''} ${extra}>${glyph&&!tail?icon(glyph):''}<span>${label}</span>${glyph&&tail?icon(glyph):''}</button>`;
-export const img=(svg,alt='',extra='')=>`<img src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="${e(alt)}" ${extra}>`;
+export const svgImageSource=svg=>'data:image/svg+xml,'+encodeURIComponent(svg);
+export const img=(svg,alt='',extra='')=>`<img src="${svgImageSource(svg)}" alt="${e(alt)}" ${extra}>`;
+
+export const heroEye=()=>`<svg class="hero-eye" viewBox="-23 -24 46 48" aria-hidden="true" focusable="false">${logoEye()}</svg>`;
 
 export function heroArt() {
   return `<svg viewBox="0 0 610 570" aria-hidden="true">

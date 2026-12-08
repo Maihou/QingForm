@@ -4,9 +4,10 @@ import wordmark from '../assets/wordmark.svg?url';
 import movingWordmark from '../assets/wordmark-motion.svg?url';
 import { createIdentity, decode, encode, CURRENT_VERSION, QUESTION_BANK, titles, questions } from '../engine/core.mjs';
 import { render, meeting } from '../engine/render.mjs';
+import { meetingLayouts } from '../engine/meeting-art.mjs';
 import { parseForm, formLink, svgBlob, svgPNG } from '../engine/exports.mjs';
 import { home, quiz, quizControls, quizQuestion, generating, generationCopy, mascotLines, result } from './screens.mjs';
-import { e, button, icon, img, quizProgress } from './ui.mjs';
+import { e, button, icon, img, svgImageSource, quizProgress } from './ui.mjs';
 import { questionArt } from './question-art.mjs';
 import { loadLocal, writeLocal, saveRecord, makeRecord, restoreArchive, storageAvailable, STORAGE_KEY } from './storage.mjs';
 import { gifBlob, makeFormCard, personalFrame, qSticker, stickerPack, withStateCaption } from './output.mjs';
@@ -17,9 +18,10 @@ import { miniToolBuild, preparePlatform, copyToClipboard, saveMedia, shareMedia,
 const root=document.querySelector('#app');
 const local=loadLocal();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const defaultMeetingOptions={layout:'orbit',theme:'paper',title:'',showNames:true,swap:false};
 const s={
   page:'home',tab:'overview',identity:null,record:null,code:null,card:null,cardRequest:null,
-  state:null,group:0,official:false,caption:false,format:'master',seriesState:false,guest:null,guestInput:'',layout:'orbit',
+  state:null,group:0,official:false,caption:false,format:'master',seriesState:false,guest:null,guestInput:'',meetingOptions:{...defaultMeetingOptions},
   generation:0,exporting:false,mascotTaps:0,reading:null,readingError:false,wallpapers:{phone:{},desktop:{}}
 };
 Object.defineProperty(s,'paused',{get:()=>!local.motion||reduced.matches});
@@ -159,7 +161,7 @@ function clearSharedLink() {
 
 function showIdentity(id,record=null,{clearLink=true}={}) {
   if (clearLink) clearSharedLink();
-  Object.assign(s,{identity:id,record,code:encode(id),card:null,cardRequest:null,tab:'overview',state:null,group:0,official:false,caption:false,format:'master',seriesState:false,guest:null,guestInput:'',layout:'orbit',reading:null,readingError:false,wallpapers:{phone:{},desktop:{}}});
+  Object.assign(s,{identity:id,record,code:encode(id),card:null,cardRequest:null,tab:'overview',state:null,group:0,official:false,caption:false,format:'master',seriesState:false,guest:null,guestInput:'',meetingOptions:{...defaultMeetingOptions},reading:null,readingError:false,wallpapers:{phone:{},desktop:{}}});
   page('result');
   void loadReading().then(({readForm})=>{
     if(s.identity!==id||s.page!=='result')return;
@@ -316,6 +318,11 @@ function updateResult(selector) {
   if (selector) main.querySelector(selector)?.focus({preventScroll:true});
 }
 
+function updateMeetingPreview() {
+  const preview=main.querySelector('[data-meeting-preview]');
+  if (preview) preview.src=svgImageSource(meeting([s.identity,s.guest],s.meetingOptions));
+}
+
 function restoreInput(input) {
   const id=parseForm(input);
   const record=local.archive.find(r=>r.code===encode(id));
@@ -369,7 +376,7 @@ async function copyText(text,buttonElement) {
 
 async function exportFile(action,target) {
   if (s.exporting||!s.identity) return;
-  const {identity:id,state,official,format,guest,layout,code,caption}=s;
+  const {identity:id,state,official,format,guest,meetingOptions,code,caption}=s;
   const stickerFrame=phase=>{
     const image=official?qSticker(state,phase):personalFrame(id,state,phase);
     return caption?withStateCaption(image,state):image;
@@ -394,7 +401,7 @@ async function exportFile(action,target) {
       name='state.gif';
     }
     if(action==='meeting-png'||action==='meeting-svg'){
-      svg=meeting([id,guest],{layout});
+      svg=meeting([id,guest],meetingOptions);
       name=`meeting.${action.endsWith('svg')?'svg':'png'}`;
     }
     if(action==='card-png'||(miniToolBuild&&action==='share-image')){svg=s.card??await makeFormCard(id,miniToolBuild?null:location.href);name='form-card.png';}
@@ -422,27 +429,47 @@ async function exportFile(action,target) {
 root.addEventListener('click',event=>{
   const target=event.target.closest('button');
   if(!target) return;
-  const {action,tab,subject,group,state,format,layout,record,wallpaperSize,wallpaperBg}=target.dataset;
+  const {action,tab,subject,group,state,format,layout,meetingTheme,record,wallpaperSize,wallpaperBg}=target.dataset;
   if (record) {
     const row=local.archive.find(x=>x.code===record);
     if (row) {dialog.close();showIdentity(decode(row.code),row);}
     return;
   }
   if (tab) {if(tab!==s.tab)void showTab(tab,{scroll:true});return;}
+  if (layout||meetingTheme) {
+    const {meetingOptions}=s;
+    if (layout) {
+      meetingOptions.layout=layout;
+      const [,label,width,height]=meetingLayouts.find(([id])=>id===layout);
+      main.querySelector('.meeting-caption strong').textContent=label;
+      main.querySelector('.meeting-caption span').textContent=`${width} × ${height}`;
+    } else {
+      meetingOptions.theme=meetingTheme;
+    }
+    target.closest('fieldset').querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+    target.setAttribute('aria-pressed','true');
+    updateMeetingPreview();
+    return;
+  }
   for (const [name,value,update] of [
     ['subject',subject,()=>{s.official=subject==='official';}],
     ['group',group,()=>{s.group=Number(group);}],
     ['state',state,()=>{s.state=Number(state);}],
     ['format',format,()=>{s.format=format;}],
     ['wallpaper-size',wallpaperSize,()=>{s.wallpapers[s.format].size=Number(wallpaperSize);}],
-    ['wallpaper-bg',wallpaperBg,()=>{s.wallpapers[s.format].bg=Number(wallpaperBg);}],
-    ['layout',layout,()=>{s.layout=layout;}]
+    ['wallpaper-bg',wallpaperBg,()=>{s.wallpapers[s.format].bg=Number(wallpaperBg);}]
   ]) if (value!==undefined) {
     update();
     updateResult(`[data-${name}="${value}"]`);
     return;
   }
   if (action==='home') {clearSharedLink();page('home');return;}
+  if (action==='meeting-swap') {
+    s.meetingOptions.swap=!s.meetingOptions.swap;
+    target.setAttribute('aria-pressed',String(s.meetingOptions.swap));
+    updateMeetingPreview();
+    return;
+  }
   if (action==='start') {if(dialog.open)dialog.close();start();return;}
   if (action==='retake') {start();notify('又要重新做人了吗？');return;}
   if (action==='previous') {goBack();return;}
@@ -522,6 +549,10 @@ root.addEventListener('change',async event=>{
     s.seriesState=input.checked;
     updateResult('[name="seriesState"]');
   }
+  if(input.name==='meetingNames'){
+    s.meetingOptions.showNames=input.checked;
+    updateMeetingPreview();
+  }
   if(!miniToolBuild&&input.name==='archive'&&input.files[0]){
     const file=input.files[0];
     try {
@@ -534,8 +565,14 @@ root.addEventListener('change',async event=>{
 });
 
 root.addEventListener('input',event=>{
-  const form=event.target.form;
+  const input=event.target;
+  const form=input.form;
   if(form?.dataset.form) fieldError(form);
+  if(form?.dataset.form==='meeting') s.guestInput=input.value;
+  if(input.name==='meetingTitle'){
+    s.meetingOptions.title=input.value;
+    updateMeetingPreview();
+  }
 });
 
 root.addEventListener('submit',event=>{

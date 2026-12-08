@@ -31,9 +31,15 @@ export function brandIcon(options) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="124" height="124" viewBox="-62 -62 124 124">${drawQ(options)}</svg>`;
 }
 
-export function logo({animated=false,light=false}={}) {
+export function logoEye({light=false}={}) {
   const ink = light ? Q_PAPER : Q_INK;
   const eyes = light ? Q_INK : Q_PAPER;
+  return `<ellipse rx="22" ry="23" fill="${ink}"/><g fill="${eyes}"><ellipse cx="-7.5" cy="-1" rx="10" ry="13"/><ellipse cx="8.5" cy="1" rx="7.5" ry="10.5"/></g>
+      <g fill="${ink}"><ellipse cx="-3.7" cy="0" rx="4" ry="6.2"/><ellipse cx="11.7" cy="2" rx="3.2" ry="5.2"/></g>`;
+}
+
+export function logo({animated=false,light=false}={}) {
+  const ink = light ? Q_PAPER : Q_INK;
   const motion = animated ? '<style>@media(prefers-reduced-motion:no-preference){.q-face{animation:q-blink 8s ease-in-out infinite;transform-origin:0 -7px}@keyframes q-blink{0%,89%,93%,100%{transform:scaleY(1)}91%{transform:scaleY(.08)}}}</style>' : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 428 106" role="img" aria-label="QingForm">
   ${motion}<g transform="translate(50 50) scale(.88)">${drawQ()}</g>
@@ -44,8 +50,11 @@ export function logo({animated=false,light=false}={}) {
     </g>
     <rect x="-4.5" y="11" width="11" height="11" rx="3" fill="#ee883d" transform="rotate(45 1 16.5)"/>
     <g transform="translate(187 48)">
-      <ellipse rx="22" ry="23" fill="${ink}"/><g fill="${eyes}"><ellipse cx="-7.5" cy="-1" rx="10" ry="13"/><ellipse cx="8.5" cy="1" rx="7.5" ry="10.5"/></g>
-      <g fill="${ink}"><ellipse cx="-3.7" cy="0" rx="4" ry="6.2"/><ellipse cx="11.7" cy="2" rx="3.2" ry="5.2"/></g>
+      ${logoEye({light})}
     </g>
   </g></svg>`;
+}
+
+export function placeLogo(x,y,width,{light=false}={}) {
+  return logo({light}).replace('<svg ',`<svg x="${x}" y="${y}" width="${width}" height="${width*106/428}" `);
 }

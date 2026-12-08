@@ -81,6 +81,9 @@ try {
   page.on('console',message=>{if(message.type()==='error')issues.push(message.text());});
   page.on('request',request=>{if(/^https?:/.test(request.url())&&!request.url().startsWith(url))external.push(request.url());});
   await page.goto(url);
+  await expect(page.locator('.hero-eye')).toBeInViewport({ratio:1});
+  await expect(page.locator('.hero-or')).toHaveText('OR');
+  await expect(page.locator('.hero-meta')).toBeInViewport({ratio:1});
   await page.getByRole('button',{name:'开始成形',exact:true}).click();
   await page.locator('.option').first().click();
   await expect(page.locator('.option.is-selected')).toHaveCount(1);
@@ -122,6 +125,9 @@ try {
   await page.getByRole('button',{name:'手机壁纸',exact:true}).click();
   await page.getByRole('button',{name:'保存 PNG',exact:true}).click();
   await expect.poll(()=>state.saved.length).toBe(2);
+  await page.getByRole('button',{name:'分享海报',exact:true}).click();
+  const poster=decodeURIComponent((await page.getByAltText('分享海报').getAttribute('src')).split(',')[1]);
+  assert.match(poster,/aria-label="QingForm".*?translate\(187 48\)/s);
 
   await page.getByRole('button',{name:'状态',exact:true}).click();
   await page.getByRole('button',{name:'保存循环 GIF',exact:true}).click();
@@ -133,8 +139,18 @@ try {
   await page.locator('#meeting-code').fill(code);
   await page.getByRole('button',{name:'生成合影',exact:true}).click();
   await expect(page.getByRole('img',{name:'形状合影'})).toBeVisible();
+  await page.getByRole('button',{name:'胶片',exact:true}).click();
+  await page.getByRole('button',{name:'深绿',exact:true}).click();
+  await page.getByLabel('合影标题').fill('形状初次会面');
+  await page.getByLabel('显示形状名称').uncheck();
+  const meeting=decodeURIComponent((await page.getByAltText('形状合影').getAttribute('src')).split(',')[1]);
+  assert.match(meeting,/viewBox="0 0 900 1350".*?fill="#233932".*?形状初次会面/s);
   await page.getByRole('button',{name:'保存合影',exact:true}).click();
   await expect.poll(()=>state.saved.length).toBe(4);
+  const meetingData=state.images.get(state.saved[3].filePath)||state.saved[3].filePath;
+  assert.match(meetingData,/^data:image\/png;base64,/);
+  const png=Buffer.from(meetingData.split(',')[1],'base64');
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[900,1350]);
 
   await page.getByRole('button',{name:'我的形状',exact:true}).click();
   await expect(page.locator('.archive-row')).toHaveCount(1);

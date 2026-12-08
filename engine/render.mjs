@@ -1,6 +1,7 @@
 import * as old from './render-v1.mjs';
 import * as current from './render-v2.mjs';
 import { validateIdentity } from './core.mjs';
+import { placeLogo } from './brand.mjs';
 
 export const { STATES, prototypes, quality, gene, palette } = old;
 export function scene(id) {
@@ -8,7 +9,10 @@ export function scene(id) {
 }
 
 export function render(id, options) {
-  return validateIdentity(id).version === 1 ? old.render(id, options) : current.render(id, options);
+  if (validateIdentity(id).version !== 1) return current.render(id, options);
+  const artwork=old.render(id, options);
+  if (options?.format!=='poster') return artwork;
+  return artwork.replace(/<\/svg>$/,`${placeLogo(75,44,240,{light:old.palette(id).ink==='#f7f4ec'})}</svg>`);
 }
 
 export function reportSubject(id) {

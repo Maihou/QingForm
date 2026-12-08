@@ -4,8 +4,11 @@
   touch-action:manipulation;
 }
 .minitool body {
-  padding-top:var(--container-content-top,var(--safe-area-inset-top,0px));
-  padding-bottom:var(--container-safe-bottom,var(--safe-area-inset-bottom,0px));
+  --content-top:var(--container-content-top,var(--safe-area-inset-top,0px));
+  --content-bottom:var(--container-safe-bottom,var(--safe-area-inset-bottom,0px));
+  --hero-safe:calc(var(--content-top) + var(--content-bottom));
+  padding-top:var(--content-top);
+  padding-bottom:var(--content-bottom);
 }
 .minitool .toast {
   bottom:calc(18px + var(--container-safe-bottom,var(--safe-area-inset-bottom,0px)));
@@ -15,8 +18,8 @@
 }
 @supports(padding-top:env(safe-area-inset-top)) {
   .minitool body{
-    padding-top:var(--container-content-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));
-    padding-bottom:var(--container-safe-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
+    --content-top:var(--container-content-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));
+    --content-bottom:var(--container-safe-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
   }
   .minitool .toast{bottom:calc(18px + var(--container-safe-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))))}
   .minitool .quiz-joke{top:calc(12px + var(--container-content-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px))))}
@@ -58,14 +61,16 @@
 
 @supports not (aspect-ratio:1) {
   .minitool .hero-stage{height:370px}
+  .minitool .hero-scene{width:100%;height:100%;max-width:420px}
   .minitool .reading-fact-art{height:136px}
   .minitool .reading-swatches span{height:31px}
   @media(max-width:720px) {
-    .minitool .hero-stage{height:190px}
+    .minitool .hero-stage{height:auto}
+    .minitool .hero-scene{max-width:315px}
     .minitool .reading-fact-art{height:104px}
     .minitool .reading-swatches span{height:17px}
   }
-  @media(max-height:560px) {
+  @media(max-height:530px) and (orientation:landscape) {
     .minitool .hero-stage{height:136px}
   }
 }

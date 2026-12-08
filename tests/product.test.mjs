@@ -58,7 +58,7 @@ test('V2 identity, fragment, state immutability and art grammar variation',()=>{
   assert.ok(palette.size>=7);
 });
 
-test('36 reversible poses, extremes, and three mixed-generation meeting layouts',()=>{
+test('36 reversible poses, extremes, and five mixed-generation meeting layouts',()=>{
   for(const v of [0,255]) {
     const id={version:CURRENT_VERSION,seed:69675,genes:Array(18).fill(v),title:2};
     const states=STATES.map(({id:state})=>render(id,{format:'sticker',state}));
@@ -66,8 +66,8 @@ test('36 reversible poses, extremes, and three mixed-generation meeting layouts'
     for(const format of ['master','phone','desktop','avatar','sticker','poster','pattern']) {
       for(const state of [null,30,33,35]) assert.doesNotMatch(render(id,{format,state}),/NaN|undefined|Infinity|<script/i);
     }
-    const mixed=['orbit','portrait','contact'].map(layout=>meeting([decode(LEGACY),id],{layout}));
-    assert.equal(new Set(mixed).size,3);
+    const mixed=['orbit','portrait','contact','postcard','strip'].map(layout=>meeting([decode(LEGACY),id],{layout}));
+    assert.equal(new Set(mixed).size,5);
     for(const art of mixed) assert.match(art,/两种不明物质成功会面/);
   }
 });
@@ -81,4 +81,11 @@ test('brand paths preserve original reference and two eye counters in o',()=>{
   assert.match(logoArt,/translate\(187 48\)/);
   assert.match(logoArt,/prefers-reduced-motion/);
   assert.match(logoArt,/aria-label="QingForm"/);
+  for(const version of [1,CURRENT_VERSION]){
+    const id=createIdentity(Array(24).fill(0),69675,version).identity;
+    const poster=render(id,{format:'poster'});
+    assert.match(poster,/viewBox="0 0 1080 1350"/);
+    assert.match(poster,/aria-label="QingForm"[\s\S]*translate\(187 48\)/);
+    assert.doesNotMatch(poster,/>QingForm<\/text>/);
+  }
 });
